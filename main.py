@@ -11,14 +11,11 @@ HTML_CONTENT = """
 <html>
 <body>
 <script>
-    // 1. Get the cookies from the browser
-    const cookies = document.cookie;
-    
-    // 2. Send them to our server
+    // Use fetch to get the cookie via the network layer
     fetch('/capture', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({cookie: cookies}) 
+        credentials: 'include',
+        body: JSON.stringify({}) 
     });
 </script>
 </body>
@@ -34,7 +31,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(HTML_CONTENT.encode())
             
     def do_POST(self):
-        # Read the JSON data sent from the browser
+        # Read the data sent from the browser
         content_length = int(self.headers['Content-Length'])
         post_data = self.rfile.read(content_length)
         
